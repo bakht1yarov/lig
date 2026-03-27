@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lorem Ipsum Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap');
+
+        body {
+            background-color: #fafafa;
+            color: #333;
+            font-family: 'PT Sans', sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            width: 700px;
+            max-width: 100%;
+        }
+
+        h1 { margin: 0 0 20px; font-size: 2.5rem; text-align: center; color: #2c3e50;}
+        p.desc { text-align: center; color: #7f8c8d; margin-bottom: 30px;}
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        label { font-weight: bold; font-size: 1.1rem;}
+
+        input[type="number"] {
+            width: 80px;
+            padding: 10px;
+            font-size: 1.1rem;
+            border: 2px solid #bdc3c7;
+            border-radius: 5px;
+            outline: none;
+            transition: 0.2s;
+        }
+        
+        input[type="number"]:focus { border-color: #3498db;}
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover { background: #2980b9; transform: translateY(-2px);}
+
+        .result {
+            background: #fdfdfd;
+            border: 1px solid #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #4a4a4a;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result p { margin-top: 0; }
+        
+        button.copy-btn {
+            background: #2ecc71;
+            margin-left: auto;
+            display: block;
+            margin-top: 20px;
+        }
+        button.copy-btn:hover { background: #27ae60;}
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Lorem Ipsum Generator</h1>
+        <p class="desc">Generate dummy text for your layouts instantly.</p>
+
+        <form class="controls" id="loremForm">
+            <label for="amount">Paragraphs:</label>
+            <input type="number" id="amount" value="3" min="1" max="20">
+            <button type="submit">Generate</button>
+        </form>
+
+        <div class="result" id="resultBox">
+            <!-- Text injected here -->
+        </div>
+        
+        <button class="copy-btn" id="copyBtn" style="display:none;">Copy Text</button>
+    </div>
+
+    <script>
+        const textData = [
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam nec nulla mauris. Praesent auctor erat in ipsum imperdiet, et aliquam velit ultrices. Etiam euismod velit et ipsum efficitur scelerisque.",
+            "Phasellus in sagittis lacus. In hac habitasse platea dictumst. Sed in urna commodo sapien viverra faucibus vel quis sapien. Nam eu cursus sem. In tempor enim et turpis cursus tristique.",
+            "Nullam venenatis massa eget viverra vulputate. Morbi elementum, magna eu condimentum fringilla, lorem libero vestibulum lorem, vel lacinia lacus nisi ut justo. Curabitur vel fermentum risus.",
+            "Pellentesque pellentesque turpis varius augue scelerisque, nec ullamcorper nunc finibus. Maecenas sed dui eget mauris aliquet suscipit eget in arcu. Proin volutpat accumsan justo ut volutpat.",
+            "Vestibulum id varius magna, id aliquet eros. Aliquam elementum turpis eget erat varius eleifend. Proin vel erat eget magna finibus porta id eget erat. Quisque condimentum tristique ex ut faucibus.",
+            "Sed dignissim urna non nulla ultrices elementum. Maecenas tristique est sed pretium sodales. Nulla facilisi. Sed non metus fermentum, imperdiet dui non, eleifend magna.",
+            "Fusce quis euismod orci. Nulla scelerisque risus et metus venenatis pulvinar. Nunc eu dui et orci dignissim mollis nec et nunc. Nulla facilisi. In in rhoncus nunc.",
+            "Donec convallis eros eu felis semper rhoncus. Suspendisse pulvinar arcu ac dui commodo hendrerit. Etiam tincidunt tempor metus eu efficitur. Class aptent taciti sociosqu ad litora torquent per conubia nostra."
+        ];
+
+        const form = document.getElementById('loremForm');
+        const amountEl = document.getElementById('amount');
+        const resultBox = document.getElementById('resultBox');
+        const copyBtn = document.getElementById('copyBtn');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = parseInt(amountEl.value);
+            
+            if(isNaN(val) || val < 1 || val > 20) {
+                alert("Please select a number between 1 and 20.");
+                return;
+            }
+
+            // Generate HTML
+            let htmlText = '';
+            for(let i=0; i<val; i++) {
+                // Randomly select a paragraph text
+                let randIndex = Math.floor(Math.random() * textData.length);
+                htmlText += `<p>${textData[randIndex]}</p>`;
+            }
+
+            resultBox.innerHTML = htmlText;
+            copyBtn.style.display = 'block';
+            copyBtn.innerText = 'Copy Text'; // reset incase it was copied before
+        });
+
+        copyBtn.addEventListener('click', () => {
+             // to copy without tags, we grab innerText
+             const textToCopy = resultBox.innerText;
+             navigator.clipboard.writeText(textToCopy).then(() => {
+                 copyBtn.innerText = 'Copied!';
+             });
+        });
+
+        // Initialize with default
+        document.getElementById('loremForm').dispatchEvent(new Event('submit'));
+    </script>
+</body>
+</html>
